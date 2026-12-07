@@ -222,12 +222,9 @@ TEST_AND:
   AND.W D2,D3                         ; @BT $C6 $42
 ; AND.L D4,D5: 1100_101_010_000_100 = $CA84
   AND.L D4,D5                         ; @BT $CA $84
-; ANDI.B #$0F,D0: $0200 + $000F
-  AND.B #$0F,D0                       ; @BT $02 $00 $00 $0F
-; ANDI.W #$FF00,D1: $0241 + $FF00
-  AND.W #$FF00,D1                     ; @BT $02 $41 $FF $00
-; ANDI.L #$FFFF0000,D2: $0282 + $FFFF0000
-  AND.L #$FFFF0000,D2                 ; @BT $02 $82 $FF $FF $00 $00
+  AND.B #1,D5                         ; @BT $CA $3C $00 $01
+  AND #$FF00,D1                       ; @BT $C2 $7C $FF $00
+  AND.L #$FFFF0000,D2                 ; @BT $C4 $BC $FF $FF $00 $00
 
 ;==========================================================
 ; TEST 10: OR / ORI
@@ -503,7 +500,7 @@ T23_3:
 ; BCC.B to next+6 bytes: disp=6 => $6406
   BCC.B T23_4                         ; @BT $64 $06
   SWAP D0                             ; @BT $48 $40
-  AND.B #$0F,D0                       ; @BT $02 $00 $00 $0F
+  AND.B #$0F,D0                       ; @BT $C0 $3C $00 $0F
 T23_4:
 ; BCS.B to next+10 bytes: disp=10 => $650A
   BCS.B T23_5                         ; @BT $65 $0A
@@ -890,8 +887,8 @@ TEST_IMM_MNEMONICS:
   ADDI.B #$10,D0                      ; @BT $06 $00 $00 $10
 ; SUBI.W #$0100,D1: $0441 + $0100
   SUBI.W #$0100,D1                    ; @BT $04 $41 $01 $00
-; ANDI.B #$0F,D0: $0200 + $000F
-  ANDI.B #$0F,D0                      ; @BT $02 $00 $00 $0F
+; ANDI.B #1,D5: $0205 + $0001
+  ANDI.B #1,D5                        ; @BT $02 $05 $00 $01
 ; ORI.B #$0F,D0: $0000 + $000F
   ORI.B #$0F,D0                       ; @BT $00 $00 $00 $0F
 ; EORI.B #$AA,D0: $0A00 + $00AA
@@ -1032,7 +1029,7 @@ T2_24_17:
   AND.B D1,D0                         ; @BT $C0 $01
   LINK A7,#-64                        ; @BT $4E $57 $FF $C0
   SBCD -(A1),-(A0)                    ; @BT $81 $09
-  AND.W #$FF00,D1                     ; @BT $02 $41 $FF $00
+  AND.W #$FF00,D1                     ; @BT $C2 $7C $FF $00
   MOVE.W D2,D3                        ; @BT $36 $02
   OR.W D2,D3                          ; @BT $86 $42
   BTST #3,D0                          ; @BT $08 $00 $00 $03
@@ -1088,7 +1085,7 @@ T2_24_17:
   TAS (A0)                            ; @BT $4A $D0
   PEA (A0)                            ; @BT $48 $50
   AND.W D2,D3                         ; @BT $C6 $42
-  AND.B #$0F,D0                       ; @BT $02 $00 $00 $0F
+  AND.B #$0F,D0                       ; @BT $C0 $3C $00 $0F
   MOVEM.L (A7)+,D0/D1/A0/A1          ; @BT $4C $DF $03 $03
   ANDI.B #$00,CCR                     ; @BT $02 $3C $00 $00
   CMP.B D1,D0                         ; @BT $B0 $01
@@ -1140,7 +1137,7 @@ T2_23_3:
 ; BCC.B to next+6 bytes: disp=6 => $6406
   BCC.B T2_23_4                         ; @BT $64 $06
   SWAP D0                             ; @BT $48 $40
-  AND.B #$0F,D0                       ; @BT $02 $00 $00 $0F
+  AND.B #$0F,D0                       ; @BT $C0 $3C $00 $0F
 T2_23_4:
 ; BCS.B to next+10 bytes: disp=10 => $650A
   BCS.B T2_23_5                         ; @BT $65 $0A
@@ -1314,7 +1311,7 @@ T2_23_18:
   SUBA.W D0,A0                        ; @BT $90 $C0
   MOVEP.W D0,($10,A0)                 ; @BT $01 $88 $00 $10
   EXG D0,A0                           ; @BT $C1 $88
-  AND.L #$FFFF0000,D2                 ; @BT $02 $82 $FF $FF $00 $00
+  AND.L #$FFFF0000,D2                 ; @BT $C4 $BC $FF $FF $00 $00
   EOR.L D4,D5                         ; @BT $B9 $85
   TST.B D0                            ; @BT $4A $00
   CMPA.L D1,A1                        ; @BT $B3 $C1
@@ -1481,7 +1478,7 @@ T3_24_17:
   AND.B D1,D0                         ; @BT $C0 $01
   LINK A7,#(0-(69-5))                        ; @BT $4E $57 $FF $C0
   SBCD -(A1),-(A0)                    ; @BT $81 $09
-  AND.W #($FF00+$3-$3),D1                     ; @BT $02 $41 $FF $00
+  AND.W #($FF00+$3-$3),D1                     ; @BT $C2 $7C $FF $00
   MOVE.W D2,D3                        ; @BT $36 $02
   OR.W D2,D3                          ; @BT $86 $42
   BTST #(7-4),D0                          ; @BT $08 $00 $00 $03
@@ -1537,7 +1534,7 @@ T3_24_17:
   TAS (A0)                            ; @BT $4A $D0
   PEA (A0)                            ; @BT $48 $50
   AND.W D2,D3                         ; @BT $C6 $42
-  AND.B #($F+$3-$3),D0                       ; @BT $02 $00 $00 $0F
+  AND.B #($F+$3-$3),D0                       ; @BT $C0 $3C $00 $0F
   MOVEM.L (A7)+,D0/D1/A0/A1          ; @BT $4C $DF $03 $03
   ANDI.B #($1-$1),CCR                     ; @BT $02 $3C $00 $00
   CMP.B D1,D0                         ; @BT $B0 $01
@@ -1589,7 +1586,7 @@ T3_23_3:
 ; BCC.B to next+6 bytes: disp=6 => $6406
   BCC.B T3_23_4                         ; @BT $64 $06
   SWAP D0                             ; @BT $48 $40
-  AND.B #($F+$3-$3),D0                       ; @BT $02 $00 $00 $0F
+  AND.B #($F+$3-$3),D0                       ; @BT $C0 $3C $00 $0F
 T3_23_4:
 ; BCS.B to next+10 bytes: disp=10 => $650A
   BCS.B T3_23_5                         ; @BT $65 $0A
@@ -1763,7 +1760,7 @@ T3_23_18:
   SUBA.W D0,A0                        ; @BT $90 $C0
   MOVEP.W D0,(($10+$3-$3),A0)                 ; @BT $01 $88 $00 $10
   EXG D0,A0                           ; @BT $C1 $88
-  AND.L #($FFFF0000+$3-$3),D2                 ; @BT $02 $82 $FF $FF $00 $00
+  AND.L #($FFFF0000+$3-$3),D2                 ; @BT $C4 $BC $FF $FF $00 $00
   EOR.L D4,D5                         ; @BT $B9 $85
   TST.B D0                            ; @BT $4A $00
   CMPA.L D1,A1                        ; @BT $B3 $C1
@@ -1955,7 +1952,7 @@ T4_24_17:
   AND.B D1,D0                         ; @BT $C0 $01
   LINK A7,#(0-(69-5))                        ; @BT $4E $57 $FF $C0
   SBCD -(A1),-(A0)                    ; @BT $81 $09
-  AND.W #T4D_FF00,D1                     ; @BT $02 $41 $FF $00
+  AND.W #T4D_FF00,D1                     ; @BT $C2 $7C $FF $00
   MOVE.W D2,D3                        ; @BT $36 $02
   OR.W D2,D3                          ; @BT $86 $42
   BTST #(7-4),D0                          ; @BT $08 $00 $00 $03
@@ -2011,7 +2008,7 @@ T4_24_17:
   TAS (A0)                            ; @BT $4A $D0
   PEA (A0)                            ; @BT $48 $50
   AND.W D2,D3                         ; @BT $C6 $42
-  AND.B #T4D_000F,D0                       ; @BT $02 $00 $00 $0F
+  AND.B #T4D_000F,D0                       ; @BT $C0 $3C $00 $0F
   MOVEM.L (A7)+,D0/D1/A0/A1          ; @BT $4C $DF $03 $03
   ANDI.B #T4D_ZERO,CCR                     ; @BT $02 $3C $00 $00
   CMP.B D1,D0                         ; @BT $B0 $01
@@ -2063,7 +2060,7 @@ T4_23_3:
 ; BCC.B to next+6 bytes: disp=6 => $6406
   BCC.B T4_23_4                         ; @BT $64 $06
   SWAP D0                             ; @BT $48 $40
-  AND.B #T4D_000F,D0                       ; @BT $02 $00 $00 $0F
+  AND.B #T4D_000F,D0                       ; @BT $C0 $3C $00 $0F
 T4_23_4:
 ; BCS.B to next+10 bytes: disp=10 => $650A
   BCS.B T4_23_5                         ; @BT $65 $0A
@@ -2237,7 +2234,7 @@ T4_23_18:
   SUBA.W D0,A0                        ; @BT $90 $C0
   MOVEP.W D0,(T4D_0010,A0)                 ; @BT $01 $88 $00 $10
   EXG D0,A0                           ; @BT $C1 $88
-  AND.L #T4D_FFFF0000,D2                 ; @BT $02 $82 $FF $FF $00 $00
+  AND.L #T4D_FFFF0000,D2                 ; @BT $C4 $BC $FF $FF $00 $00
   EOR.L D4,D5                         ; @BT $B9 $85
   TST.B D0                            ; @BT $4A $00
   CMPA.L D1,A1                        ; @BT $B3 $C1
@@ -2422,7 +2419,7 @@ T5_24_17:
   AND.B D1,D0                         ; @BT $C0 $01
   LINK A7,#(0-(69-5))                        ; @BT $4E $57 $FF $C0
   SBCD -(A1),-(A0)                    ; @BT $81 $09
-  AND.W #F5_FF00(F5_0100(),T4D_ONE),D1                     ; @BT $02 $41 $FF $00
+  AND.W #F5_FF00(F5_0100(),T4D_ONE),D1                     ; @BT $C2 $7C $FF $00
   MOVE.W D2,D3                        ; @BT $36 $02
   OR.W D2,D3                          ; @BT $86 $42
   BTST #(7-4),D0                          ; @BT $08 $00 $00 $03
@@ -2478,7 +2475,7 @@ T5_24_17:
   TAS (A0)                            ; @BT $4A $D0
   PEA (A0)                            ; @BT $48 $50
   AND.W D2,D3                         ; @BT $C6 $42
-  AND.B #T4D_000F,D0                       ; @BT $02 $00 $00 $0F
+  AND.B #T4D_000F,D0                       ; @BT $C0 $3C $00 $0F
   MOVEM.L (A7)+,D0/D1/A0/A1          ; @BT $4C $DF $03 $03
   ANDI.B #T4D_ZERO,CCR                     ; @BT $02 $3C $00 $00
   CMP.B D1,D0                         ; @BT $B0 $01
@@ -2530,7 +2527,7 @@ T5_23_3:
 ; BCC.B to next+6 bytes: disp=6 => $6406
   BCC.B T5_23_4                         ; @BT $64 $06
   SWAP D0                             ; @BT $48 $40
-  AND.B #T4D_000F,D0                       ; @BT $02 $00 $00 $0F
+  AND.B #T4D_000F,D0                       ; @BT $C0 $3C $00 $0F
 T5_23_4:
 ; BCS.B to next+10 bytes: disp=10 => $650A
   BCS.B T5_23_5                         ; @BT $65 $0A
@@ -2704,7 +2701,7 @@ T5_23_18:
   SUBA.W D0,A0                        ; @BT $90 $C0
   MOVEP.W D0,(T4D_0010,A0)                 ; @BT $01 $88 $00 $10
   EXG D0,A0                           ; @BT $C1 $88
-  AND.L #T4D_FFFF0000,D2                 ; @BT $02 $82 $FF $FF $00 $00
+  AND.L #T4D_FFFF0000,D2                 ; @BT $C4 $BC $FF $FF $00 $00
   EOR.L D4,D5                         ; @BT $B9 $85
   TST.B D0                            ; @BT $4A $00
   CMPA.L D1,A1                        ; @BT $B3 $C1

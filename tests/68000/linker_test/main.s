@@ -331,9 +331,9 @@ frank4: .db "<13"               ; @BT END
         .db "<14"                ; @BT END
 
         .db "15>"               ; @BT TEST-15 15 START
-        and.l #2,d1             ; @BT 02 81 00 00 00 02
-        and.w #3,d2             ; @BT 02 42 00 03
-        and.b #4,d4             ; @BT 02 04 00 04
+        and.l #2,d1             ; @BT C2 BC 00 00 00 02
+        and.w #3,d2             ; @BT C4 7C 00 03
+        and.b #4,d4             ; @BT C8 3C 00 04
         and.b #5,(a2)           ; @BT 02 12 00 05
         and.w #6,-(a3)          ; @BT 02 63 00 06
         and.l #7,(a4)+          ; @BT 02 9C 00 00 00 07

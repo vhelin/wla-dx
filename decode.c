@@ -5585,51 +5585,32 @@ int evaluate_token(void) {
           }
         }
         
-        if (immediate == YES) {
-          /* immediate source */
-
+        /* AND can encode an immediate source as an ea when the destination is Dn. */
+        if (immediate == YES && (opcode != B16(11000000, 00000000) || register_x_mode != B8(00000000))) {
           /* switch and -> andi */
           if (opcode == B16(11000000, 00000000))
             opcode = B16(00000010, 00000000);
           /* switch or -> ori */
           else if (opcode == B16(10000000, 00000000))
             opcode = B16(00000000, 00000000);
-          
-          /* size */
-          opcode |= size << 6;
-        }
-        else if (register_x_mode == B8(00000000)) {
-          /* destination is Dn */
-          opcode |= size << 6;
-        }
-        else {
-          /* destination is ea */
-          opcode |= (size | (1 << 2)) << 6;
-        }
-        
-        /* set register */
-        if (immediate == YES) {
-          /* immediate */
-        }
-        else if (register_x_mode == B8(00000000))
-          opcode |= register_x1 << 9;
-        else
-          opcode |= register_y1 << 9;
-        
-        /* set ea */
-        if (immediate == YES) {
-          /* immediate source */
+
           opcode |= register_x_mode << 3;
           opcode |= register_x1;
         }
         else if (register_x_mode == B8(00000000)) {
+          /* <ea>, Dn */
+          opcode |= register_x1 << 9;
           opcode |= register_y_mode << 3;
           opcode |= register_y1;
         }
         else {
+          /* Dn, <ea> */
+          opcode |= 1 << 8;
+          opcode |= register_y1 << 9;
           opcode |= register_x_mode << 3;
           opcode |= register_x1;
         }
+        opcode |= size << 6;
 
         /* emit opcode */
         _output_assembled_instruction(s_instruction_tmp, "y%d ", opcode);

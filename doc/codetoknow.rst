@@ -168,6 +168,16 @@ MC68000
 
 In addition to operand hints ``.B``, ``.W`` and ``.L`` we also have ``.D`` (32-bit).
 
+With an immediate source and a data register destination, ``AND`` and ``ANDI``
+emit different opcodes::
+
+    AND.B  #1,D5  ; $CA $3C $00 $01
+    ANDI.B #1,D5  ; $02 $05 $00 $01
+
+Use ``ANDI`` to reproduce the bytes emitted by earlier versions of WLA-68000
+for ``AND #immediate,Dn``. An immediate ``AND`` with a memory destination still
+assembles as ``ANDI``.
+
 
 HUC6280
 -------
