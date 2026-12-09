@@ -9,6 +9,11 @@ these guidelines before submitting any pull requests.
 We're using ANSI C89/C90 here so that WLA DX could be compiled on old systems as
 well.
 
+## AI Policy
+
+You can use LLMs for coding, but we will refuse PRs with sloppy code. Try to use
+frontier models / good enough LLMs.
+
 ## Code Style
 Please write your code using the conventions below. When in doubt, use the same
 style as the code is written in general inside WLA DX.
